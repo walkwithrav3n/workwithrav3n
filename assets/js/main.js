@@ -152,16 +152,18 @@
     .map(function (a) {
       return { link: a, section: document.getElementById(a.getAttribute("data-nav")) };
     })
-    .filter(function (o) { return o.section; });
+    .filter(function (o) { return o.section; })
+    // walk sections top to bottom, whatever the nav order
+    .sort(function (a, b) { return a.section.offsetTop - b.section.offsetTop; });
   if (navSections.length) {
     var updateActiveNav = function () {
       var pos = window.scrollY + 140;
-      var current = navSections[0];
+      var current = null; // nothing is highlighted while the hero is in view
       navSections.forEach(function (o) {
         if (o.section.offsetTop <= pos) current = o;
       });
       navSections.forEach(function (o) { o.link.removeAttribute("aria-current"); });
-      current.link.setAttribute("aria-current", "page");
+      if (current) current.link.setAttribute("aria-current", "page");
     };
     window.addEventListener("scroll", updateActiveNav, { passive: true });
     if (lenis) lenis.on("scroll", updateActiveNav);
@@ -348,4 +350,117 @@
   /* ---- footer year ---- */
   var yr = document.getElementById("yr");
   if (yr) yr.textContent = new Date().getFullYear();
+})();
+
+/* work filter pills: "All" shows the project tiles; any other filter swaps them
+   for that filter's pieces, grouped by project. Piece videos load on first show. */
+(function () {
+  var pills = document.querySelectorAll(".filters button");
+  var grid = document.querySelector(".proj-grid");
+  var sets = document.querySelectorAll(".pieces[data-set]");
+  if (!pills.length || !grid) return;
+  pills.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var f = b.getAttribute("data-filter");
+      pills.forEach(function (p) { p.classList.toggle("is-on", p === b); });
+      grid.hidden = f !== "all";
+      sets.forEach(function (set) {
+        var show = set.getAttribute("data-set") === f;
+        set.hidden = !show;
+        set.querySelectorAll("video").forEach(function (v) {
+          if (show) {
+            if (!v.getAttribute("src")) v.src = v.getAttribute("data-src");
+            v.play().catch(function () {});
+          } else {
+            v.pause();
+            v.muted = true;
+            v.parentNode.classList.remove("is-sound");
+          }
+        });
+      });
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    });
+  });
+})();
+
+/* sound toggle: the speaker button on a [data-sound] tile unmutes/mutes its video
+   (only one plays sound at a time); clicks elsewhere on the tile follow its link
+   or open the zoom */
+(function () {
+  var tiles = document.querySelectorAll("[data-sound]");
+  tiles.forEach(function (tile) {
+    var v = tile.querySelector("video");
+    var btn = tile.querySelector(".snd");
+    var toggle = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var on = v.muted;
+      tiles.forEach(function (t) { t.querySelector("video").muted = true; t.classList.remove("is-sound"); });
+      v.muted = !on;
+      tile.classList.toggle("is-sound", on);
+      if (on) v.play();
+    };
+    btn.addEventListener("click", toggle);
+    btn.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") toggle(e); });
+  });
+})();
+
+/* click-to-enlarge: any img or video [data-zoom] opens full-size on the dark
+   overlay; click, × or Escape closes it */
+(function () {
+  var items = document.querySelectorAll("img[data-zoom], video[data-zoom]");
+  if (!items.length) return;
+  var lb = document.createElement("div");
+  lb.className = "lightbox lb-zoom";
+  var closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "lb-close";
+  closeBtn.setAttribute("aria-label", "Close");
+  closeBtn.textContent = "×";
+  var big = document.createElement("img");
+  var bigVid = document.createElement("video");
+  bigVid.muted = true;
+  bigVid.loop = true;
+  bigVid.playsInline = true;
+  lb.appendChild(closeBtn);
+  lb.appendChild(big);
+  lb.appendChild(bigVid);
+  document.body.appendChild(lb);
+  var heard = null;
+  var close = function () {
+    lb.classList.remove("show");
+    bigVid.pause();
+    if (heard) { heard.muted = false; heard = null; }
+  };
+  lb.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  items.forEach(function (el) {
+    el.addEventListener("click", function () {
+      var isVid = el.tagName === "VIDEO";
+      big.hidden = isVid;
+      bigVid.hidden = !isVid;
+      if (isVid) {
+        bigVid.src = el.currentSrc || el.src;
+        bigVid.setAttribute("aria-label", el.getAttribute("aria-label") || "");
+        bigVid.currentTime = el.currentTime;
+        bigVid.muted = el.muted;
+        if (!el.muted) { heard = el; el.muted = true; }
+        bigVid.play();
+      } else {
+        big.src = el.currentSrc || el.src;
+        big.alt = el.alt;
+      }
+      lb.classList.add("show");
+    });
+  });
+})();
+
+/* service links: jump to the work section with the matching filter switched on */
+(function () {
+  document.querySelectorAll("[data-goto-filter]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var pill = document.querySelector('.filters button[data-filter="' + a.getAttribute("data-goto-filter") + '"]');
+      if (pill) pill.click();
+    });
+  });
 })();

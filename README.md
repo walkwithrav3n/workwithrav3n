@@ -5,8 +5,8 @@ Editorial-style personal/studio portfolio. A single scrolling page — no build 
 ## Structure
 
 ```
-index.html      The whole journal: Cover → 01 Studio → 02 Practice → 03 Work →
-                04 Feature case study → 05 CV → 06 Tools → 07 Colophon
+index.html      The whole journal: Cover → 01 Studio → 02 Work →
+                03 Feature case study → 04 Tools → 05 Colophon
 404.html        Not-found page
 assets/
   css/style.css   all styles, incl. responsive breakpoints + reveal animation
@@ -27,7 +27,7 @@ for their presence first and falls back to plain browser scrolling + a CSS-only 
 fails to load, JS is disabled, or the visitor has "reduce motion" turned on — reduced motion always
 skips both, per `prefers-reduced-motion`.
 
-Nav links, the "See the selected work" CTA, and the footer are in-page anchors (`#work`, `#cv`,
+Nav links, the "See the selected work" CTA, and the footer are in-page anchors (`#work`,
 `#colophon`) intercepted by `main.js` to scroll smoothly through Lenis; the nav also highlights
 whichever section is currently in view.
 
