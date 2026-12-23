@@ -25,25 +25,31 @@
      degrades to plain browser scrolling + a CSS-only reveal if either
      fails to load or the visitor has requested reduced motion. */
   var lenis = null;
-  if (!reduceMotion && typeof window.Lenis === "function") {
-    lenis = new window.Lenis({ duration: 1.1, smoothWheel: true });
-  }
-
-  var hasGsap = !reduceMotion && window.gsap && window.ScrollTrigger;
-  if (hasGsap) {
-    gsap.registerPlugin(ScrollTrigger);
-    if (lenis) {
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
-      gsap.ticker.lagSmoothing(0);
+  var hasGsap = false;
+  /* The libs load after this file, so the page never waits on the CDN. */
+  var startSmooth = function () {
+    if (reduceMotion) return;
+    if (typeof window.Lenis === "function") {
+      lenis = new window.Lenis({ duration: 1.1, smoothWheel: true });
     }
-  } else if (lenis) {
-    var raf = function (time) {
-      lenis.raf(time);
+    hasGsap = !!(window.gsap && window.ScrollTrigger);
+    if (hasGsap) {
+      gsap.registerPlugin(ScrollTrigger);
+      if (lenis) {
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+      }
+    } else if (lenis) {
+      var raf = function (time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      };
       requestAnimationFrame(raf);
-    };
-    requestAnimationFrame(raf);
-  }
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startSmooth);
+  else startSmooth();
 
   /* ---- smooth-scroll same-page anchor links (nav, CTAs, footer) ---- */
   var scrollToTarget = function (target) {
@@ -71,35 +77,23 @@
 
   /* ---- scroll reveal: each [data-reveal] block fades/rises in once,
      the first time it scrolls into view. ---- */
-  if (hasGsap) {
-    gsap.utils.toArray("[data-reveal]").forEach(function (el) {
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 88%",
-        once: true,
-        onEnter: function () {
-          gsap.fromTo(el, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" });
-        },
-      });
-    });
+  var revealEls = document.querySelectorAll("[data-reveal]");
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    revealEls.forEach(function (el) { el.classList.add("is-in"); });
   } else {
-    var revealEls = document.querySelectorAll("[data-reveal]");
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      revealEls.forEach(function (el) { el.classList.add("is-in"); });
-    } else {
-      var io = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-in");
-              io.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
-      );
-      revealEls.forEach(function (el) { io.observe(el); });
-    }
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      // the tall top margin also reveals anything a fast scroll jumped past
+      { threshold: 0, rootMargin: "100000px 0px -8% 0px" }
+    );
+    revealEls.forEach(function (el) { io.observe(el); });
   }
 
   /* ---- count-up numbers ---- */
@@ -438,6 +432,7 @@
     el.addEventListener("click", function () {
       var isVid = el.tagName === "VIDEO";
       big.hidden = isVid;
+      lb.classList.toggle("lb-wide", !isVid && el.naturalWidth > el.naturalHeight * 1.2);
       bigVid.hidden = !isVid;
       if (isVid) {
         bigVid.src = el.currentSrc || el.src;
@@ -448,6 +443,8 @@
         bigVid.play();
       } else {
         big.src = el.currentSrc || el.src;
+        // on phones a landscape screenshot opens larger than the screen, to swipe across
+        lb.scrollLeft = 0;
         big.alt = el.alt;
       }
       lb.classList.add("show");
