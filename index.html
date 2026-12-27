@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,300..800;1,300..500&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=43">
+<link rel="stylesheet" href="assets/css/style.css?v=44">
 </head>
 <body>
 
@@ -292,10 +292,19 @@
     <span class="eyebrow">Services</span>
     <h2 class="svc-title" data-reveal>We design it.<br>We build it.<br>We launch it.</h2>
     <p class="svc-intro" data-reveal>One studio. Taste and technical skill, delivered together.</p>
+    <!-- every price is written twice, data-cur="ngn" and data-cur="usd"; edit both. Nothing is converted. -->
+    <div class="currency" role="group" aria-label="Currency">
+      <button type="button" class="is-on" data-currency="ngn" aria-pressed="true">₦ NGN</button>
+      <button type="button" data-currency="usd" aria-pressed="false">$ USD</button>
+    </div>
     <ol class="svc-list">
       <li class="svc" data-reveal>
         <span class="svc-idx">01</span>
         <h3>Brand <img class="amp" src="assets/img/rav3n-logo.png" alt="&amp;"> Design</h3>
+        <div class="svc-price">
+          <span class="svc-from">From</span>
+          <p class="svc-amt"><span data-cur="ngn">₦250,000</span><span data-cur="usd" hidden>$180</span></p>
+        </div>
         <div class="svc-body">
           <p>Identity systems and product UI with a marketer's instinct. Logos, colour systems, type, UI/UX and business interface redesigns.</p>
           <div class="chips"><span>Figma</span><span>Logo systems</span><span>UI / UX</span><span>Product mockups</span><span>Brand breakdowns</span><span>Art direction</span></div>
@@ -305,6 +314,10 @@
       <li class="svc" data-reveal>
         <span class="svc-idx">02</span>
         <h3>Web <img class="amp" src="assets/img/rav3n-logo.png" alt="&amp;"> Development</h3>
+        <div class="svc-price">
+          <span class="svc-from">From</span>
+          <p class="svc-amt"><span data-cur="ngn">₦400,000</span><span data-cur="usd" hidden>$290</span></p>
+        </div>
         <div class="svc-body">
           <p>Websites, online stores and web apps, from the first screen to launch.</p>
           <div class="chips"><span>Websites</span><span>E-commerce</span><span>Web apps</span><span>Landing pages</span></div>
@@ -314,6 +327,11 @@
       <li class="svc" data-reveal>
         <span class="svc-idx">03</span>
         <h3>Voiceover</h3>
+        <div class="svc-price">
+          <span class="svc-from">From</span>
+          <p class="svc-amt"><span data-cur="ngn">₦50,000</span><span data-cur="usd" hidden>$40</span><span class="svc-unit"> per read</span></p>
+          <p class="svc-note">Per read. Final price scales with length and usage rights.</p>
+        </div>
         <div class="svc-body">
           <p>Commercial and ad reads, corporate and explainer narration, e-learning, podcast intros and audio branding.</p>
           <div class="chips"><span>Commercial reads</span><span>Narration</span><span>E-learning</span><span>Audio branding</span></div>
@@ -322,6 +340,11 @@
       <li class="svc" data-reveal>
         <span class="svc-idx">04</span>
         <h3>Hosting <img class="amp" src="assets/img/rav3n-logo.png" alt="&amp;"> Live</h3>
+        <div class="svc-price">
+          <span class="svc-from">From</span>
+          <p class="svc-amt"><span data-cur="ngn">₦150,000</span><span data-cur="usd" hidden>$110</span><span class="svc-unit"> per session</span></p>
+          <p class="svc-note">Per session or event.</p>
+        </div>
         <div class="svc-body">
           <p>Podcast hosting and guest spots, live audio Spaces, event MC and moderation, interviews and panels.</p>
           <div class="chips"><span>Podcasts</span><span>X Spaces</span><span>Event MC</span><span>Panels</span></div>
@@ -331,6 +354,11 @@
       <li class="svc" data-reveal>
         <span class="svc-idx">05</span>
         <h3>Social <img class="amp" src="assets/img/rav3n-logo.png" alt="&amp;"> Growth</h3>
+        <div class="svc-price">
+          <span class="svc-from">From</span>
+          <p class="svc-amt"><span data-cur="ngn">₦200,000</span><span data-cur="usd" hidden>$145</span><span class="svc-unit">/mo</span></p>
+          <p class="svc-note">Service fee only. Campaign spend (paid promotions, Spaces, influencer and outreach costs) is billed separately and funded by the client.</p>
+        </div>
         <div class="svc-body">
           <p>Account management and content, posting and reply strategy, Spaces and Lives for reach, community and engagement. The growth engine that carries the brand into the rooms that matter.</p>
           <div class="chips"><span>Account management</span><span>Content strategy</span><span>Reply game</span><span>Spaces / Lives</span><span>Community</span><span>Analytics</span></div>
@@ -338,6 +366,7 @@
         </div>
       </li>
     </ol>
+    <p class="svc-more" data-reveal>Bigger or bespoke scope? Every large brief is custom. <a href="#start">Let’s talk.</a></p>
   </div>
 </section>
 
@@ -376,7 +405,7 @@
 
 
 
-<script src="assets/js/main.js?v=24"></script>
+<script src="assets/js/main.js?v=25"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>

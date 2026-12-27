@@ -461,3 +461,20 @@
     });
   });
 })();
+
+/* services: the currency toggle shows each price's NGN or USD value (both are in the HTML) */
+(function () {
+  var buttons = document.querySelectorAll("[data-currency]");
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var cur = b.getAttribute("data-currency");
+      buttons.forEach(function (x) {
+        x.classList.toggle("is-on", x === b);
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      document.querySelectorAll("[data-cur]").forEach(function (el) {
+        el.hidden = el.getAttribute("data-cur") !== cur;
+      });
+    });
+  });
+})();

@@ -571,3 +571,35 @@ a.proj-media{display:block}
   .nav-cta .pill{padding-inline:10px;font-size:12px}
   .brand>.amp{display:none}
 }
+
+/* ---------- SERVICES: prices and currency toggle ---------- */
+.currency{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;margin-top:36px;padding:4px;border:1px solid var(--line-ink);border-radius:999px}
+.currency::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--ink-3);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.currency:has([data-currency="usd"].is-on)::before{transform:translateX(100%)}
+.currency button{position:relative;font:inherit;font-size:14px;font-weight:400;line-height:1;color:var(--on-ink-muted);background:none;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;transition:color .18s}
+.currency button:hover{color:var(--on-ink)}
+.currency button.is-on{color:var(--gold)}
+/* price sits under the service name; the description keeps its own column */
+.svc{grid-template-rows:auto 1fr}
+.svc-price{grid-column:2;grid-row:2}
+.svc-body{grid-column:3;grid-row:1 / span 2}
+.svc-from{display:block;font-size:13px;color:var(--on-ink-muted)}
+.svc-amt{margin-top:8px;font-size:clamp(34px,3.8vw,44px);font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap}
+.svc-unit{font-size:15px;font-weight:400;letter-spacing:0;color:var(--on-ink-muted);margin-left:3px;white-space:pre}
+.svc-note{margin-top:14px;max-width:38ch;font-size:13px;line-height:1.6;color:var(--on-ink-muted)}
+.svc-more{margin-top:36px;font-size:15px;color:var(--on-ink-muted)}
+.svc-more a{color:var(--gold)}
+.svc-more a:hover{color:var(--gold-soft)}
+.svc-amt [data-cur]:not([hidden]){display:inline-block;animation:price-in .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes price-in{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:760px){
+  .svc{grid-template-rows:none}
+  .svc-price,.svc-body{grid-column:2;grid-row:auto}
+  .svc-price{margin-block:8px 10px}
+  .currency button{padding-block:14px}
+}
+@media (max-width:560px){.svc-price,.svc-body{grid-column:1}}
+@media (prefers-reduced-motion:reduce){
+  .currency::before{transition:none}
+  .svc-amt [data-cur]:not([hidden]){animation:none}
+}
