@@ -110,6 +110,7 @@ section{position:relative}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(201,164,76,.6);animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,164,76,.55)}70%{box-shadow:0 0 0 9px rgba(201,164,76,0)}100%{box-shadow:0 0 0 0 rgba(201,164,76,0)}}
 .hero h1{font-size:clamp(44px,8.2vw,92px);font-weight:800;letter-spacing:-.045em}
+.hero-home h1{font-size:clamp(44px,6.6vw,76px)}
 .hero-tag{font-family:var(--sans);font-size:clamp(17px,1.8vw,20px);font-weight:400;letter-spacing:-.01em;color:var(--gold);margin-top:24px}
 .hero-sub{max-width:52ch;margin-inline:auto;color:var(--on-ink-muted);font-size:clamp(16px,2vw,19px);margin-top:26px;line-height:1.6}
 .hero-sub b{color:var(--on-ink);font-weight:500}
@@ -533,6 +534,8 @@ a.proj-media{display:block}
   .hero{padding-block:44px 12px}
   .hero h1{font-size:clamp(60px,20vw,96px);line-height:.94}
   .hero h1 span{display:block}
+  .hero-home h1{font-size:clamp(50px,16vw,72px)}
+  .hero-home .hero-tag{text-wrap:balance}
 
   /* all five filters on one row */
   .filters{display:flex;flex-wrap:nowrap;gap:0;padding:4px}
