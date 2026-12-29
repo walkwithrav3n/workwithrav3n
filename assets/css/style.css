@@ -117,6 +117,47 @@ section{position:relative}
 .hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:34px}
 .hero-cta .pill{padding:15px 26px;font-size:15px}
 
+/* hero buttons: on hover the middle word drops out, the last word closes the
+   gap and an arrow takes the freed space. --shift is measured in main.js */
+.swap{gap:.28em}
+.swap-out{transition:opacity .25s}
+.swap-end{position:relative;transition:transform .5s cubic-bezier(.65,0,.15,1)}
+.swap-arrow{position:absolute;left:100%;top:0;margin-left:.28em;opacity:0;transform:translateX(-.5em);transition:opacity .3s,transform .5s cubic-bezier(.65,0,.15,1)}
+@media (hover:hover){
+  .swap:hover .swap-out{opacity:0}
+  .swap:hover .swap-end{transform:translateX(calc(-1 * var(--shift,.85em)))}
+  .swap:hover .swap-arrow{opacity:1;transform:none}
+}
+.swap:focus-visible .swap-out{opacity:0}
+.swap:focus-visible .swap-end{transform:translateX(calc(-1 * var(--shift,.85em)))}
+.swap:focus-visible .swap-arrow{opacity:1;transform:none}
+
+.hero-cta .pill-ghost:hover{color:var(--on-ink)}
+
+/* trailing cursor: a dot that inverts what it covers and grows over links, and
+   a word tag for tiles and images. Added by main.js for mouse users only */
+.cursor,.cursor-tag{position:fixed;top:0;left:0;z-index:9999;pointer-events:none}
+.cursor{mix-blend-mode:difference}
+.cursor i{
+  display:block;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;
+  opacity:0;transform:scale(0);transition:transform .5s cubic-bezier(.65,0,.15,1),opacity .3s,background-color .2s;
+}
+.cursor.is-dot i{opacity:1;transform:scale(.22)}
+.cursor.is-link i{opacity:1;transform:scale(1)}
+.cursor.is-glass{mix-blend-mode:normal}
+.cursor.is-glass.is-link i{opacity:.22}
+.cursor.is-down.is-dot i{transform:scale(.15)}
+.cursor.is-down.is-link i{transform:scale(.8)}
+.cursor-tag span{
+  position:absolute;left:14px;top:18px;padding:10px 15px;border-radius:999px;background:var(--on-ink);color:var(--ink);
+  font-size:13px;font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.35);
+  opacity:0;transform:scale(0);transform-origin:0 0;transition:transform .4s cubic-bezier(.65,0,.15,1),opacity .3s;
+}
+.cursor-tag.is-flip span{left:auto;right:14px;transform-origin:100% 0}
+.cursor-tag.is-on span{opacity:1;transform:none}
+.cursor-tag.is-on.is-down span{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){.swap-out,.swap-end,.swap-arrow,.cursor i,.cursor-tag span{transition:none}}
+
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
 
 /* ---------- PROOF (paper) ---------- */

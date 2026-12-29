@@ -75,6 +75,129 @@
     });
   });
 
+  /* ---- hero: word-swap buttons ---- */
+  document.querySelectorAll(".swap").forEach(function (btn) {
+    var out = btn.querySelector(".swap-out");
+    var measure = function () {
+      var gap = parseFloat(getComputedStyle(btn).columnGap) || 0;
+      btn.style.setProperty("--shift", out.offsetWidth + gap + "px");
+    };
+    btn.addEventListener("pointerenter", measure);
+    btn.addEventListener("focus", measure);
+  });
+
+  /* ---- trailing cursor, site-wide (mouse only) ----
+     dot over text, circle over links and buttons, a word over work tiles
+     ("View"), enlargeable images ("Zoom") and the open lightbox ("Close") */
+  if (window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches) {
+    var cur = document.createElement("div");
+    cur.className = "cursor";
+    cur.setAttribute("aria-hidden", "true");
+    var curDot = document.createElement("i");
+    cur.appendChild(curDot);
+    var curTag = document.createElement("div");
+    curTag.className = "cursor-tag";
+    curTag.setAttribute("aria-hidden", "true");
+    var curWord = document.createElement("span");
+    curTag.appendChild(curWord);
+    document.body.appendChild(cur);
+    document.body.appendChild(curTag);
+
+    var tx = 0, ty = 0, cx = 0, cy = 0, curFrame = 0, curLast = 0, curOn = false;
+    var curEl = null, curTimer = 0;
+    var placeCursor = function () {
+      cur.style.transform = curTag.style.transform = "translate3d(" + cx + "px," + cy + "px,0)";
+      curTag.classList.toggle("is-flip", cx > window.innerWidth - 110);
+    };
+    var stepCursor = function (now) {
+      var dt = curLast ? Math.min((now - curLast) / 1000, 0.05) : 1 / 60;
+      var k = 1 - Math.exp(-9 * dt); // same trail at any refresh rate
+      curLast = now;
+      cx += (tx - cx) * k;
+      cy += (ty - cy) * k;
+      if (Math.abs(tx - cx) < 0.05 && Math.abs(ty - cy) < 0.05) {
+        cx = tx; cy = ty; curFrame = 0; curLast = 0;
+        placeCursor();
+        return;
+      }
+      placeCursor();
+      curFrame = requestAnimationFrame(stepCursor);
+    };
+    var setCursor = function (state, word) {
+      ["dot", "link"].forEach(function (n) { cur.classList.toggle("is-" + n, n === state); });
+      curTag.classList.toggle("is-on", state === "word");
+      if (word) curWord.textContent = word;
+    };
+    var hideCursor = function () {
+      curOn = false;
+      curEl = null;
+      setCursor("");
+      cur.classList.remove("is-down");
+      curTag.classList.remove("is-down");
+    };
+    // [r, g, b] when a colour is a real hue, null for greys, cream and clear
+    var hueOf = function (css) {
+      var c = (css.match(/[\d.]+/g) || []).map(Number);
+      if (c.length < 3 || (c.length > 3 && c[3] < 0.9)) return null;
+      return Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) > 40 ? c : null;
+    };
+    /* White inverts black and cream cleanly but turns gold, blue and green into
+       their opposites. Over those the dot takes the same colour, which inverts
+       to black; on a dark coloured button it becomes a plain light tint. */
+    var paintCursor = function (el, link) {
+      var box = link || el;
+      var style = getComputedStyle(box);
+      var fill = hueOf(style.backgroundColor);
+      var glass = !!el.closest(".snd") ||
+        !!(fill && fill[0] * 0.3 + fill[1] * 0.59 + fill[2] * 0.11 < 110);
+      var hue = fill || hueOf(style.color);
+      cur.classList.toggle("is-glass", glass);
+      curDot.style.backgroundColor = !glass && hue ? "rgb(" + hue.slice(0, 3).join(",") + ")" : "";
+    };
+    var readCursor = function (el, force) {
+      if (!el || !el.closest) { hideCursor(); return; }
+      curOn = true;
+      if (el === curEl && !force) return;
+      curEl = el;
+      var link = el.closest(".snd, a[href], button, summary, [role='button']");
+      if (el.closest(".lightbox")) setCursor("word", "Close");
+      else if (el.closest(".snd, .proj-meta a")) setCursor("link");
+      else if (el.closest("a.proj, .proj-media[href]")) setCursor("word", "View");
+      else if (el.closest("[data-zoom], .baf-pair")) setCursor("word", "Zoom");
+      else setCursor(link ? "link" : "dot");
+      paintCursor(el, link);
+      // hover colours fade in, so read them again once they have settled
+      if (!force) {
+        clearTimeout(curTimer);
+        curTimer = setTimeout(function () { if (curEl === el) paintCursor(el, link); }, 220);
+      }
+    };
+    var rereadCursor = function () {
+      if (curOn) readCursor(document.elementFromPoint(tx, ty), true);
+    };
+    document.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      tx = e.clientX; ty = e.clientY;
+      // start under the pointer on entry, so it never flies in from elsewhere
+      if (!curOn || reduceMotion) { cx = tx; cy = ty; placeCursor(); }
+      else if (!curFrame) curFrame = requestAnimationFrame(stepCursor);
+      readCursor(e.target);
+    }, { passive: true });
+    window.addEventListener("scroll", function () {
+      if (curOn) readCursor(document.elementFromPoint(tx, ty));
+    }, { passive: true });
+    document.addEventListener("transitionend", function (e) {
+      if (curOn && curEl && e.target.contains && e.target.contains(curEl) && /color/.test(e.propertyName)) rereadCursor();
+    });
+    // clicks can open the lightbox or swap the work grid under a still mouse
+    document.addEventListener("click", function () { setTimeout(rereadCursor, 300); });
+    document.addEventListener("keyup", function (e) { if (e.key === "Escape") setTimeout(rereadCursor, 300); });
+    document.addEventListener("pointerdown", function () { cur.classList.add("is-down"); curTag.classList.add("is-down"); }, { passive: true });
+    document.addEventListener("pointerup", function () { cur.classList.remove("is-down"); curTag.classList.remove("is-down"); }, { passive: true });
+    document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) hideCursor(); });
+    window.addEventListener("blur", hideCursor);
+  }
+
   /* ---- scroll reveal: each [data-reveal] block fades/rises in once,
      the first time it scrolls into view. ---- */
   var revealEls = document.querySelectorAll("[data-reveal]");
